@@ -1,0 +1,14 @@
+{
+  "name": "srs-validator-backend",
+  "version": "2.0.0",
+  "description": "SRS Document Validator — NLP-powered with compromise + natural",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "compromise": "^14.14.0",
+    "natural": "^8.0.1"
+  },
+  "engines": { "node": ">=14.0.0" }
+}

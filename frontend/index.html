@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SRS Validator — Requirements Analysis Engine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- Background Grid -->
+  <div class="bg-grid"></div>
+  <div class="bg-glow"></div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <div class="logo-icon">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+            <rect x="2" y="2" width="10" height="10" rx="2" fill="var(--accent)"/>
+            <rect x="16" y="2" width="10" height="10" rx="2" fill="var(--accent)" opacity=".4"/>
+            <rect x="2" y="16" width="10" height="10" rx="2" fill="var(--accent)" opacity=".4"/>
+            <rect x="16" y="16" width="10" height="10" rx="2" fill="var(--accent)" opacity=".7"/>
+          </svg>
+        </div>
+        <div class="logo-text">
+          <span class="logo-main">SRS</span>
+          <span class="logo-sub">VALIDATOR</span>
+        </div>
+      </div>
+      <nav class="header-nav">
+        <span class="nav-badge">IEEE 830 Compliant</span>
+        <span class="nav-badge">v1.0.0</span>
+        <div class="status-dot" id="serverStatus" title="Checking server..."></div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-tag">Requirements Analysis Engine</div>
+    <h1 class="hero-title">
+      Validate Your<br/>
+      <em>SRS Document</em><br/>
+      Instantly
+    </h1>
+    <p class="hero-desc">Four-dimensional analysis: Formatting · Grammar · Completeness · Clarity & Ambiguity. Get IEEE 830 compliance scores in seconds.</p>
+  </section>
+
+  <!-- Main App -->
+  <main class="app-container">
+
+    <!-- Upload / Input Panel -->
+    <section class="input-panel" id="inputPanel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <span class="panel-num">01</span>
+          <span>Input Document</span>
+        </div>
+        <div class="input-tabs">
+          <button class="tab-btn active" data-tab="paste" onclick="switchTab('paste')">Paste Text</button>
+          <button class="tab-btn" data-tab="upload" onclick="switchTab('upload')">Upload File</button>
+        </div>
+      </div>
+
+      <!-- Paste Tab -->
+      <div class="tab-content active" id="tab-paste">
+        <div class="textarea-wrap">
+          <textarea
+            id="srsInput"
+            placeholder="Paste your SRS document here...
+
+Example:
+1. Introduction
+   1.1 Purpose
+   This document describes the Software Requirements Specification for...
+   
+2. Overall Description
+   2.1 Product Perspective
+   The system shall...
+   
+3. Specific Requirements
+   FR-001: The system shall authenticate users within 2 seconds..."
+            spellcheck="false"
+          ></textarea>
+          <div class="textarea-stats">
+            <span id="wordCountLive">0 words</span>
+            <span id="charCountLive">0 chars</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Upload Tab -->
+      <div class="tab-content" id="tab-upload">
+        <div class="drop-zone" id="dropZone">
+          <div class="drop-icon">
+            <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+              <path d="M24 32V16M24 16L17 23M24 16L31 23" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M8 36C8 38.2 9.8 40 12 40H36C38.2 40 40 38.2 40 36" stroke="var(--muted)" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <p class="drop-title">Drop your SRS file here</p>
+          <p class="drop-sub">Supports .txt, .md, .doc — or click to browse</p>
+          <input type="file" id="fileInput" accept=".txt,.md,.doc,.docx,.rtf" hidden/>
+          <button class="browse-btn" onclick="document.getElementById('fileInput').click()">Browse Files</button>
+          <div class="file-info" id="fileInfo" style="display:none;"></div>
+        </div>
+      </div>
+
+      <!-- Sample Documents -->
+      <div class="sample-docs">
+        <span class="sample-label">Try a sample:</span>
+        <button class="sample-btn" onclick="loadSample('good')">Good SRS ✓</button>
+        <button class="sample-btn" onclick="loadSample('bad')">Flawed SRS ✗</button>
+      </div>
+
+      <!-- Validate Button -->
+      <button class="validate-btn" id="validateBtn" onclick="validateDocument()">
+        <span class="btn-text">Analyze Document</span>
+        <span class="btn-icon">→</span>
+        <div class="btn-loader" id="btnLoader"></div>
+      </button>
+    </section>
+
+    <!-- Results Panel -->
+    <section class="results-panel" id="resultsPanel" style="display:none;">
+      
+      <!-- Score Overview -->
+      <div class="score-overview">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span class="panel-num">02</span>
+            <span>Analysis Results</span>
+          </div>
+          <button class="reset-btn" onclick="resetApp()">← New Document</button>
+        </div>
+
+        <div class="score-hero">
+          <div class="score-ring-wrap">
+            <svg class="score-ring" viewBox="0 0 200 200">
+              <circle class="ring-bg" cx="100" cy="100" r="80" />
+              <circle class="ring-fill" id="ringFill" cx="100" cy="100" r="80" />
+            </svg>
+            <div class="score-center">
+              <div class="score-num" id="overallScore">—</div>
+              <div class="score-label">/ 100</div>
+              <div class="score-grade" id="scoreGrade">—</div>
+            </div>
+          </div>
+          <div class="score-meta">
+            <h2 class="score-title" id="scoreTitle">—</h2>
+            <div class="score-tags">
+              <div class="score-tag" id="metaWords"><span>—</span> words</div>
+              <div class="score-tag" id="metaIssues"><span>—</span> issues</div>
+              <div class="score-tag" id="metaTime"><span>—</span> ms</div>
+            </div>
+            <p class="score-summary" id="scoreSummary"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Four Criterion Cards -->
+      <div class="criteria-grid" id="criteriaGrid"></div>
+
+      <!-- Full Issues List -->
+      <div class="issues-panel" id="issuesPanel"></div>
+
+      <!-- Export -->
+      <div class="export-row">
+        <button class="export-btn" onclick="exportReport()">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 10V2M8 10L5 7M8 10L11 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M2 12H14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Export Report
+        </button>
+        <button class="export-btn secondary" onclick="validateDocument()">Re-analyze</button>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>SRS Validator · Built with IEEE 830 standards · <span id="footerYear"></span></p>
+  </footer>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
